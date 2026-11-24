@@ -131,3 +131,19 @@ describe("Keymaster trusted workflow boundary", () => {
     expect(source).not.toContain("workflow_ref).includes");
   });
 });
+
+
+describe("Keymaster GitHub App JWT authentication", () => {
+  it("includes the required app issuer before signing the GitHub App JWT", () => {
+    const source = readFileSync(SOURCE_PATH, "utf8");
+    const start = source.indexOf("async function appJwt(");
+    const end = source.indexOf("async function githubResponse(", start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const signer = source.slice(start, end);
+    const issuer = signer.indexOf(".setIssuer(String(appId))");
+    const signature = signer.indexOf(".sign(key)");
+    expect(issuer).toBeGreaterThan(-1);
+    expect(signature).toBeGreaterThan(issuer);
+  });
+});
