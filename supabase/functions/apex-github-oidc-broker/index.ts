@@ -11,9 +11,11 @@ const TRUSTED_OWNER = "GlacierEQ";
 const TRUSTED_OWNER_ID = "194243768";
 const TRUSTED_ACTOR = "GlacierEQ";
 const TRUSTED_ACTOR_ID = "194243768";
+const PRIVATE_CI_RELAY_WORKFLOW_REF =
+  "GlacierEQ/public-actions-runner-host/.github/workflows/private-ci-relay.yml@refs/heads/main";
 const TRUSTED_WORKFLOW_REFS = new Set([
   "GlacierEQ/public-actions-runner-host/.github/workflows/apex-pillar-runner.yml@refs/heads/main",
-  "GlacierEQ/public-actions-runner-host/.github/workflows/private-ci-relay.yml@refs/heads/main",
+  PRIVATE_CI_RELAY_WORKFLOW_REF,
 ]);
 const ALLOWED_EVENTS = new Set(["push", "workflow_dispatch", "repository_dispatch", "issues", "pull_request"]);
 const GITHUB_API = "https://api.github.com";
@@ -49,6 +51,8 @@ async function verifyGithubOidc(req: Request): Promise<Record<string, unknown>> 
   const p = payload as Record<string, unknown>;
   const event = claim(p, "event_name");
   const ref = claim(p, "ref");
+  const allowedScheduledRelay =
+    event === "schedule" && claim(p, "workflow_ref") === PRIVATE_CI_RELAY_WORKFLOW_REF;
   if (
     claim(p, "repository") !== TRUSTED_REPOSITORY ||
     claim(p, "repository_id") !== TRUSTED_REPOSITORY_ID ||
@@ -58,7 +62,7 @@ async function verifyGithubOidc(req: Request): Promise<Record<string, unknown>> 
     claim(p, "actor") !== TRUSTED_ACTOR ||
     claim(p, "actor_id") !== TRUSTED_ACTOR_ID ||
     !TRUSTED_WORKFLOW_REFS.has(claim(p, "workflow_ref")) ||
-    !ALLOWED_EVENTS.has(event)
+    (!ALLOWED_EVENTS.has(event) && !allowedScheduledRelay)
   ) throw new Error("oidc_identity_rejected");
   if (event !== "pull_request" && ref !== "refs/heads/main") throw new Error("oidc_ref_rejected");
   if (event === "pull_request" && !ref.startsWith("refs/pull/")) throw new Error("oidc_ref_rejected");
@@ -225,9 +229,21 @@ Deno.serve(async (req: Request) => {
     const repository = text(input.repository, 256);
     const [owner, repoName, extra] = repository.split("/");
     if (owner !== TRUSTED_OWNER || !repoName || extra) throw new Error("repository_rejected");
-    const permissions = normalizePermissions(input.permissions);
+    const requestedPermissions = input.permissions;
+    const permissions = normalizePermissions(requestedPermissions);
     const operation = text(input.operation, 256);
     const requestId = text(input.request_id, 256);
+    const privateCiRelay = claim(oidc, "workflow_ref") === PRIVATE_CI_RELAY_WORKFLOW_REF;
+    if (privateCiRelay && (
+      operation !== "private-ci-relay" ||
+      !requestedPermissions ||
+      typeof requestedPermissions !== "object" ||
+      Array.isArray(requestedPermissions) ||
+      Object.keys(requestedPermissions).length !== 1 ||
+      permissions.contents !== "read"
+    )) {
+      throw new Error("private_ci_relay_scope_rejected");
+    }
 
     const sessionResult = await admin
       .from("apex_github_bootstrap_sessions")
@@ -306,9 +322,16 @@ Deno.serve(async (req: Request) => {
     }
     workloadToken = minted.token;
 
-    const granted = minted.permissions && typeof minted.permissions === "object" ? minted.permissions : {};
+    const granted: Record<string, unknown> =
+      minted.permissions && typeof minted.permissions === "object" ? minted.permissions : {};
+    if (privateCiRelay && (
+      granted.contents !== "read" ||
+      Object.entries(granted).some(([name, level]) => (name !== "contents" && name !== "metadata") || level !== "read")
+    )) {
+      throw new Error("private_ci_relay_grant_rejected");
+    }
     for (const [name, level] of Object.entries(permissions)) {
-      if (!permissionSatisfied((granted as Record<string, unknown>)[name], level)) {
+      if (!permissionSatisfied(granted[name], level)) {
         throw new Error("github_installation_token_permission_mismatch");
       }
     }
