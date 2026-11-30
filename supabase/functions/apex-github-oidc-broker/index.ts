@@ -235,7 +235,7 @@ Deno.serve(async (req: Request) => {
     const requestId = text(input.request_id, 256);
     const privateCiRelay = claim(oidc, "workflow_ref") === PRIVATE_CI_RELAY_WORKFLOW_REF;
     if (privateCiRelay && (
-      operation !== "private-ci-relay" ||
+      (operation !== "private-ci-relay" && operation !== "public-action-workload") ||
       !requestedPermissions ||
       typeof requestedPermissions !== "object" ||
       Array.isArray(requestedPermissions) ||
