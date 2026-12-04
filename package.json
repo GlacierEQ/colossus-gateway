@@ -41,15 +41,17 @@
     "@types/express": "^5.0.3"
   },
   "overrides": {
-    "@hono/node-server": "2.0.12",
-    "body-parser": "2.3.0",
-    "fast-uri": "4.2.1",
-    "form-data": "4.0.6",
-    "hono": "4.13.10",
-    "ip-address": "10.7.2",
-    "qs": "6.16.0",
-    "express-rate-limit": "8.7.0",
-    "proxy-addr": "2.0.8"
+    "@hono/node-server": "^2.1.6",
+    "body-parser": "^2.3.1",
+    "cross-spawn": "^7.0.7",
+    "fast-uri": "^4.2.3",
+    "follow-redirects": "^1.16.2",
+    "form-data": "^4.0.6",
+    "hono": "^4.13.16",
+    "ip-address": "^10.7.4",
+    "qs": "^6.16.1",
+    "express-rate-limit": "^8.7.0",
+    "proxy-addr": "^2.0.8"
   },
   "engines": {
     "node": "24.x"
