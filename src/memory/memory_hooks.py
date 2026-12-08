@@ -251,8 +251,8 @@ class GauntletSession:
                             "exception": str(exc_val),
                         },
                     )
-                except Exception:  # noqa: BLE001
-                    pass
+                except (OSError, RuntimeError, ValueError, TypeError) as exc:
+                    _ = exc
         return False  # do not suppress exceptions
 
 

@@ -67,8 +67,10 @@ class GitHubConnector(BaseConnector):
         return r.json()
 
     def create_issue(
-        self, owner: str, repo: str, title: str, body: str = "", labels: list = []
+        self, owner: str, repo: str, title: str, body: str = "", labels: list | None = None
     ) -> dict:
+        if labels is None:
+            labels = []
         r = httpx.post(
             f"{self.base}/repos/{owner}/{repo}/issues",
             headers=self.headers,
@@ -662,6 +664,6 @@ def health_check_all(skip_on_missing_env: bool = True) -> dict:
                 }
             else:
                 raise
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, AttributeError) as exc:
             results[name] = {"connector": name, "status": "error", "error": str(exc)}
     return results

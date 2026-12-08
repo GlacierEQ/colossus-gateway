@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 from datetime import UTC, datetime
+from typing import ClassVar
 
 try:
     from pinecone import Pinecone, ServerlessSpec
@@ -38,7 +39,7 @@ EMBED_DIM = int(
 class PineconeClient:
     """Thin wrapper around Pinecone v3 SDK with Colossus-specific conventions."""
 
-    NAMESPACES = {
+    NAMESPACES: ClassVar[dict[str, str]] = {
         "docs": "colossus-docs",  # architecture, APEX matrices
         "legal": "colossus-legal",  # EJ findings, CAA, 42 USC 1983
         "incident": "colossus-incidents",  # gauntlet failures, alerts
@@ -81,7 +82,7 @@ class PineconeClient:
                 "namespaces": list(stats.namespaces.keys()),
                 "timestamp": datetime.now(UTC).isoformat(),
             }
-        except Exception as e:
+        except (OSError, RuntimeError, ValueError, TypeError) as e:
             return {"platform": "pinecone", "status": "error", "error": str(e)}
 
     def upsert(

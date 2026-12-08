@@ -142,8 +142,10 @@ def test_session_record(mock_router):
 
 
 def test_session_records_error_on_exception(mock_router):
-    with pytest.raises(RuntimeError):
-        with GauntletSession("cooling", router=mock_router) as session:
+    with (
+        pytest.raises(RuntimeError),
+        GauntletSession("cooling", router=mock_router),
+    ):
             raise RuntimeError("pump failed")
 
     mock_router.remember_scenario.assert_called_once()

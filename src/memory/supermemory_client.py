@@ -67,7 +67,7 @@ class SupermemoryClient:
             r.raise_for_status()
             return r.json()
 
-    def _get(self, path: str, params: dict = None) -> dict:
+    def _get(self, path: str, params: dict | None = None) -> dict:
         with httpx.Client(timeout=self._timeout) as client:
             r = client.get(
                 f"{self._base}{path}",
@@ -90,7 +90,7 @@ class SupermemoryClient:
     def health_check(self) -> dict:
         t0 = time.monotonic()
         try:
-            resp = self._get("/memories", {"limit": 1})
+            self._get("/memories", {"limit": 1})
             latency = round((time.monotonic() - t0) * 1000)
             return {
                 "platform": "supermemory",
@@ -98,7 +98,7 @@ class SupermemoryClient:
                 "latency_ms": latency,
                 "timestamp": datetime.now(UTC).isoformat(),
             }
-        except Exception as e:
+        except (OSError, RuntimeError, ValueError, TypeError) as e:
             return {"platform": "supermemory", "status": "error", "error": str(e)}
 
     def write(

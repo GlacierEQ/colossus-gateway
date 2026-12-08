@@ -64,13 +64,13 @@ class EnergyConnector:
             if url and key:
                 try:
                     self._supabase = create_client(url, key)
-                except Exception as exc:
+                except (OSError, RuntimeError, ValueError, TypeError, ImportError, AttributeError) as exc:
                     logger.warning("Supabase init failed: %s", exc)
 
         if _MEMORY_AVAILABLE:
             try:
                 self._memory = MemoryRouter()
-            except Exception as exc:
+            except (OSError, RuntimeError, ValueError, TypeError, ImportError, AttributeError) as exc:
                 logger.warning("MemoryRouter init failed: %s", exc)
 
     # ── Registration ──────────────────────────────────────────────────────
@@ -96,7 +96,7 @@ class EnergyConnector:
             self._registered = True
             logger.info("[EnergyConnector] Registered with APEX")
             return True
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, ImportError, AttributeError) as exc:
             logger.error("[EnergyConnector] Registration failed: %s", exc)
             return False
 
@@ -115,7 +115,7 @@ class EnergyConnector:
                 payload.update(extra)
             self._supabase.table("connector_jobs").insert(payload).execute()
             return True
-        except Exception as exc:
+        except (OSError, RuntimeError, ValueError, TypeError, ImportError, AttributeError) as exc:
             logger.warning("[EnergyConnector] Heartbeat failed: %s", exc)
             return False
 
@@ -148,9 +148,9 @@ class EnergyConnector:
                             namespace="colossus-scenarios",
                         )
                         written += 1
-                    except Exception as exc:
+                    except (OSError, RuntimeError, ValueError, TypeError, ImportError, AttributeError) as exc:
                         logger.warning("[EnergyConnector] Memory write failed: %s", exc)
-                except Exception as exc:
+                except (OSError, RuntimeError, ValueError, TypeError, ImportError) as exc:
                     logger.warning("[EnergyConnector] Memory write failed: %s", exc)
 
             # Also persist raw JSON to Supabase for audit trail
@@ -164,7 +164,7 @@ class EnergyConnector:
                             "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                         }
                     ).execute()
-                except Exception as exc:
+                except (OSError, RuntimeError, ValueError, TypeError, ImportError, AttributeError) as exc:
                     logger.warning("[EnergyConnector] Supabase write failed: %s", exc)
 
         logger.info(

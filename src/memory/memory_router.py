@@ -35,12 +35,12 @@ class MemoryRouter:
         errors = []
         try:
             self._pinecone = PineconeClient()
-        except Exception as e:
+        except (OSError, RuntimeError, ValueError, ImportError) as e:
             errors.append(f"Pinecone init failed: {e}")
 
         try:
             self._supermemory = SupermemoryClient()
-        except Exception as e:
+        except (OSError, RuntimeError, ValueError, ImportError) as e:
             errors.append(f"Supermemory init failed: {e}")
 
         if errors:

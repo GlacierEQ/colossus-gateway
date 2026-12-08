@@ -164,5 +164,5 @@ class TestHealthCheckAll:
 
         with patch.dict(os.environ, {}, clear=True):
             results = health_check_all(skip_on_missing_env=True)
-        for name, r in results.items():
+        for r in results.values():
             assert r["status"] in ("ok", "skipped", "error")
