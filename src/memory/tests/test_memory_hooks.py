@@ -4,17 +4,18 @@ test_memory_hooks.py — Unit tests for memory_hooks.py
 
 from __future__ import annotations
 
-import pytest
 from unittest.mock import MagicMock, patch
+
+import pytest
+
 from src.memory.memory_hooks import (
-    gauntlet_memory,
     GauntletSession,
-    recall_last_incident,
+    _is_pass,
     apex_decision,
     ej_event,
-    _is_pass,
+    gauntlet_memory,
+    recall_last_incident,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures

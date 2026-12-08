@@ -10,9 +10,9 @@ Usage:
   python scripts/run_memory_health.py --json   # machine-readable only
 """
 
-import sys
-import json
 import argparse
+import json
+import sys
 from pathlib import Path
 
 # Allow running from repo root

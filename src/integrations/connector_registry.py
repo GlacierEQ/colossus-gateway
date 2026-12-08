@@ -8,10 +8,12 @@ Each connector follows the same interface:
 """
 
 from __future__ import annotations
+
 import os
 import time
+from typing import Any
+
 import httpx
-from typing import Any, Optional
 
 
 # ─────────────────────────────────────────────
@@ -548,7 +550,7 @@ class QdrantConnector(BaseConnector):
         return r.json()
 
     def search(
-        self, vector: list, limit: int = 5, filter_: Optional[dict] = None
+        self, vector: list, limit: int = 5, filter_: dict | None = None
     ) -> list:
         payload: dict = {"vector": vector, "limit": limit, "with_payload": True}
         if filter_:

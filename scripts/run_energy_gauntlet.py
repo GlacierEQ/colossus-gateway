@@ -20,9 +20,9 @@ import sys
 # Allow running from repo root without install
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from src.energy.powerflow import RackLoad, GRID_LIMIT_MW, FEEDER_COUNT
-from src.energy.scenario_engine import EnergyScenarioEngine
 from src.energy.energy_connector import EnergyConnector
+from src.energy.powerflow import FEEDER_COUNT, GRID_LIMIT_MW, RackLoad
+from src.energy.scenario_engine import EnergyScenarioEngine
 
 
 def build_synthetic_cluster(

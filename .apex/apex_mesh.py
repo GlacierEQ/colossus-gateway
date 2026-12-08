@@ -16,10 +16,10 @@ Usage from any repo:
 import json
 import os
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional
-
+from typing import Any
 
 # ── Config ────────────────────────────────────────────────────────────────────
 
@@ -33,7 +33,7 @@ REPO_APEX = Path(__file__).parent if "__file__" in dir() else Path(".")
 REPO_APEX_DIR = REPO_APEX if REPO_APEX.name == ".apex" else REPO_APEX / ".apex"
 
 
-def _load_json(path: Path) -> Dict:
+def _load_json(path: Path) -> dict:
     try:
         return json.loads(path.read_text())
     except (FileNotFoundError, json.JSONDecodeError):
@@ -54,16 +54,16 @@ class MeshNode:
     endpoint: str
     protocol: str
     health_path: str
-    healthy: Optional[bool] = None
-    last_check: Optional[float] = None
-    latency_ms: Optional[float] = None
+    healthy: bool | None = None
+    last_check: float | None = None
+    latency_ms: float | None = None
 
 
 @dataclass
 class MeshEvent:
     event_type: str
     source: str
-    data: Dict[str, Any]
+    data: dict[str, Any]
     timestamp: float = field(default_factory=time.time)
     event_id: str = field(default_factory=lambda: f"evt-{int(time.time() * 1000)}")
 
@@ -72,7 +72,7 @@ class MeshEvent:
 class Runbook:
     name: str
     trigger: str
-    steps: List[str]
+    steps: list[str]
     escalation: str
 
 
@@ -90,12 +90,12 @@ class Mesh:
         self.repo_name = repo_name
         self._ecosystem = self._load_ecosystem()
         self._topology = self._load_topology()
-        self._nodes: Dict[str, MeshNode] = {}
-        self._event_log: List[MeshEvent] = []
-        self._handlers: Dict[str, List[Callable]] = {}
+        self._nodes: dict[str, MeshNode] = {}
+        self._event_log: list[MeshEvent] = []
+        self._handlers: dict[str, list[Callable]] = {}
         self._load_nodes()
 
-    def _load_ecosystem(self) -> Dict:
+    def _load_ecosystem(self) -> dict:
         """Load ecosystem config from .apex/ecosystem.json"""
         for search in [REPO_APEX_DIR / "ecosystem.json", APEX_DIR / "ecosystem.json"]:
             data = _load_json(search)
@@ -103,7 +103,7 @@ class Mesh:
                 return data
         return {}
 
-    def _load_topology(self) -> Dict:
+    def _load_topology(self) -> dict:
         """Load mesh topology from .apex/mesh/topology.json"""
         for search in [
             REPO_APEX_DIR / "mesh" / "topology.json",
@@ -127,19 +127,19 @@ class Mesh:
 
     # ── Discovery ─────────────────────────────────────────────────────────
 
-    def discover(self) -> Dict[str, MeshNode]:
+    def discover(self) -> dict[str, MeshNode]:
         """Discover all mesh nodes. Returns current node map."""
         return dict(self._nodes)
 
-    def get_repos(self) -> Dict[str, Dict]:
+    def get_repos(self) -> dict[str, dict]:
         """Get all repos in the ecosystem with their roles."""
         return self._ecosystem.get("repos", {})
 
-    def get_pillars(self) -> Dict[str, Dict]:
+    def get_pillars(self) -> dict[str, dict]:
         """Get all operational pillars with lead/backup assignments."""
         return self._ecosystem.get("pillars", {})
 
-    def get_tier(self, tier: int) -> List[str]:
+    def get_tier(self, tier: int) -> list[str]:
         """Get all repos at a specific tier level."""
         return [
             name
@@ -149,7 +149,7 @@ class Mesh:
 
     # ── Health ────────────────────────────────────────────────────────────
 
-    def health_check(self, node_name: Optional[str] = None) -> Dict[str, bool]:
+    def health_check(self, node_name: str | None = None) -> dict[str, bool]:
         """Check health of mesh nodes. Returns {name: healthy} map."""
         import urllib.request
 
@@ -185,13 +185,13 @@ class Mesh:
 
         return results
 
-    def get_health(self) -> Dict:
+    def get_health(self) -> dict:
         """Read cached health state."""
         return _load_json(MESH_DIR / "health.json")
 
     # ── Events ────────────────────────────────────────────────────────────
 
-    def emit(self, event_type: str, data: Dict[str, Any]) -> MeshEvent:
+    def emit(self, event_type: str, data: dict[str, Any]) -> MeshEvent:
         """Emit an event to the mesh event bus."""
         event = MeshEvent(event_type=event_type, source=self.repo_name, data=data)
         self._event_log.append(event)
@@ -227,8 +227,8 @@ class Mesh:
         self._handlers.setdefault(event_type, []).append(handler)
 
     def get_events(
-        self, event_type: Optional[str] = None, limit: int = 50
-    ) -> List[Dict]:
+        self, event_type: str | None = None, limit: int = 50
+    ) -> list[dict]:
         """Read recent events from the log."""
         log_path = OPS_DIR / "events.jsonl"
         if not log_path.exists():
@@ -251,8 +251,8 @@ class Mesh:
     # ── Invocation ────────────────────────────────────────────────────────
 
     def invoke(
-        self, node_name: str, capability: str, params: Dict[str, Any] = None
-    ) -> Dict:
+        self, node_name: str, capability: str, params: dict[str, Any] = None
+    ) -> dict:
         """Invoke a capability on a remote mesh node via HTTP."""
         import urllib.request
 
@@ -273,7 +273,7 @@ class Mesh:
 
     # ── Runbooks ──────────────────────────────────────────────────────────
 
-    def get_runbook(self, name: str) -> Optional[Runbook]:
+    def get_runbook(self, name: str) -> Runbook | None:
         """Load a runbook by name."""
         runbooks = {}
         for search in [
@@ -293,7 +293,7 @@ class Mesh:
             escalation=rb.get("escalation", ""),
         )
 
-    def list_runbooks(self) -> List[str]:
+    def list_runbooks(self) -> list[str]:
         """List all available runbooks."""
         for search in [
             REPO_APEX_DIR / "ops" / "runbooks.json",
@@ -304,7 +304,7 @@ class Mesh:
                 return list(runbooks.keys())
         return []
 
-    def execute_runbook(self, name: str) -> Dict:
+    def execute_runbook(self, name: str) -> dict:
         """Execute a runbook — returns steps to execute."""
         rb = self.get_runbook(name)
         if not rb:
@@ -323,7 +323,7 @@ class Mesh:
 
     # ── Context ───────────────────────────────────────────────────────────
 
-    def get_context(self) -> Dict:
+    def get_context(self) -> dict:
         """Get full mesh context for agent loading."""
         return {
             "ecosystem": self._ecosystem,

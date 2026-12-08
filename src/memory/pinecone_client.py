@@ -14,11 +14,10 @@ Contract:
   delete(ids: list[str]) -> dict
 """
 
-import os
 import hashlib
 import json
-from datetime import datetime, timezone
-from typing import Optional
+import os
+from datetime import UTC, datetime
 
 try:
     from pinecone import Pinecone, ServerlessSpec
@@ -49,7 +48,7 @@ class PineconeClient:
 
     def __init__(self):
         if not PINECONE_API_KEY:
-            raise EnvironmentError("PINECONE_API_KEY not set")
+            raise OSError("PINECONE_API_KEY not set")
         if Pinecone is None:
             raise ImportError("pip install pinecone-client")
         self._pc = Pinecone(api_key=PINECONE_API_KEY)
@@ -80,7 +79,7 @@ class PineconeClient:
                 "index": PINECONE_INDEX,
                 "total_vectors": stats.total_vector_count,
                 "namespaces": list(stats.namespaces.keys()),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             }
         except Exception as e:
             return {"platform": "pinecone", "status": "error", "error": str(e)}
@@ -114,7 +113,7 @@ class PineconeClient:
             "platform": "pinecone",
             "namespace": ns,
             "upserted": result.upserted_count,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
 
     def query(
@@ -122,7 +121,7 @@ class PineconeClient:
         embedding: list[float],
         top_k: int = 10,
         namespace: str = "memory",
-        filter: Optional[dict] = None,
+        filter: dict | None = None,
         include_metadata: bool = True,
     ) -> list[dict]:
         """
@@ -173,7 +172,7 @@ def store_scenario(
         "scenario_name": scenario_name,
         "result": result,  # PASS | FAIL | DEGRADED
         "metrics": json.dumps(metrics),
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
     }
     return client.upsert(
         vectors=[{"id": scenario_id, "values": embedding, "metadata": metadata}],

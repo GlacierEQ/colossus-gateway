@@ -5,8 +5,8 @@ Universal MCP Bridge. All calls logged. Same anomaly logic as Pro-Gateway.
 from colossus_gateway.memory_interface import log_call, recall_connector_history
 """
 
-import sys
 import os
+import sys
 
 PRO_MEMORY_PATH = os.environ.get("PRO_MEMORY_PATH", "../Pro-Memory")
 if PRO_MEMORY_PATH not in sys.path:

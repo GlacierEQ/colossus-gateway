@@ -16,7 +16,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 
-from .powerflow import PowerflowModel, RackLoad, GRID_LIMIT_MW
+from .powerflow import GRID_LIMIT_MW, PowerflowModel, RackLoad
 
 logger = logging.getLogger(__name__)
 

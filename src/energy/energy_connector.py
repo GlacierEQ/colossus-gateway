@@ -11,13 +11,13 @@ import json
 import logging
 import os
 import time
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
 # Lazy imports so the module loads even without optional deps
 try:
-    from supabase import create_client, Client as SupabaseClient
+    from supabase import Client as SupabaseClient
+    from supabase import create_client
 
     _SUPABASE_AVAILABLE = True
 except ImportError:
@@ -51,11 +51,11 @@ class EnergyConnector:
 
     def __init__(
         self,
-        supabase_url: Optional[str] = None,
-        supabase_key: Optional[str] = None,
+        supabase_url: str | None = None,
+        supabase_key: str | None = None,
     ):
-        self._supabase: Optional[SupabaseClient] = None
-        self._memory: Optional[MemoryRouter] = None
+        self._supabase: SupabaseClient | None = None
+        self._memory: MemoryRouter | None = None
         self._registered = False
 
         if _SUPABASE_AVAILABLE:
@@ -102,7 +102,7 @@ class EnergyConnector:
 
     # ── Heartbeat ─────────────────────────────────────────────────────────
 
-    def heartbeat(self, extra: Optional[dict] = None) -> bool:
+    def heartbeat(self, extra: dict | None = None) -> bool:
         if not self._supabase:
             return False
         try:

@@ -1,8 +1,10 @@
 from __future__ import annotations
+
 import hashlib
 import json
 import unittest
 from pathlib import Path
+
 from src.promotion_authority import (
     LOCAL_OPERATOR_SECRET,
     PromotionAuthority,

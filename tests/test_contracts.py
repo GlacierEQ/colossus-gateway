@@ -1,9 +1,11 @@
 """Auto-generated tests for Autonomous Systems Engineering."""
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from colossus_gateway.core import OperationReceipt, ContractEnforcer
+from colossus_gateway.core import ContractEnforcer, OperationReceipt
+
 
 def test_receipt_hash():
     r = OperationReceipt("op1", "agent", "DEPLOY", "OK")

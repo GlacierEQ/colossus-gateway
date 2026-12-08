@@ -31,17 +31,16 @@ Patch catalogue:
 from __future__ import annotations
 
 import importlib
-from typing import Any, Dict, List
+from typing import Any
 
 from src.memory.memory_hooks import gauntlet_memory
-
 
 # ---------------------------------------------------------------------------
 # Patch registry
 # ---------------------------------------------------------------------------
 
 # Each entry: (module_path, function_name, scenario_type, tags)
-PATCH_REGISTRY: List[tuple] = [
+PATCH_REGISTRY: list[tuple] = [
     # xai-colossus-energy
     (
         "xai_colossus_energy.gauntlets.feeder",
@@ -129,7 +128,7 @@ PATCH_REGISTRY: List[tuple] = [
 ]
 
 
-def patch_all(fail_silent: bool = True) -> Dict[str, bool]:
+def patch_all(fail_silent: bool = True) -> dict[str, bool]:
     """
     Attempt to patch all registered gauntlet functions with @gauntlet_memory.
     Returns a dict of {"module.function": True/False} indicating which patches
@@ -138,7 +137,7 @@ def patch_all(fail_silent: bool = True) -> Dict[str, bool]:
     Args:
         fail_silent: If False, raises on the first missing module.
     """
-    results: Dict[str, bool] = {}
+    results: dict[str, bool] = {}
 
     for module_path, func_name, scenario_type, tags in PATCH_REGISTRY:
         key = f"{module_path}.{func_name}"
@@ -162,7 +161,7 @@ def patch_all(fail_silent: bool = True) -> Dict[str, bool]:
     return results
 
 
-def patch_report(results: Dict[str, bool]) -> str:
+def patch_report(results: dict[str, bool]) -> str:
     """Return a human-readable patch summary string."""
     passed = [k for k, v in results.items() if v]
     failed = [k for k, v in results.items() if not v]
@@ -174,7 +173,7 @@ def patch_report(results: Dict[str, bool]) -> str:
     return "\n".join(lines)
 
 
-def _print_patch_summary(results: Dict[str, bool]) -> None:
+def _print_patch_summary(results: dict[str, bool]) -> None:
     print(patch_report(results))
 
 
@@ -185,7 +184,7 @@ def _print_patch_summary(results: Dict[str, bool]) -> None:
 
 
 @gauntlet_memory(scenario_type="energy", tags=["feeder", "N-1", "grid"])
-def patched_energy_feeder_overload(params: Dict[str, Any], prior_context=None) -> Dict:
+def patched_energy_feeder_overload(params: dict[str, Any], prior_context=None) -> dict:
     """
     Stub: replace with actual feeder overload logic from xai-colossus-energy.
     prior_context is injected automatically by @gauntlet_memory.
@@ -198,7 +197,7 @@ def patched_energy_feeder_overload(params: Dict[str, Any], prior_context=None) -
 
 
 @gauntlet_memory(scenario_type="cooling", tags=["pump", "N-1"])
-def patched_cooling_pump_failure(params: Dict[str, Any], prior_context=None) -> Dict:
+def patched_cooling_pump_failure(params: dict[str, Any], prior_context=None) -> dict:
     """
     Stub: replace with actual pump failure logic from xai-colossus-cooling.
     """
@@ -210,7 +209,7 @@ def patched_cooling_pump_failure(params: Dict[str, Any], prior_context=None) -> 
 
 
 @gauntlet_memory(scenario_type="servers", tags=["rack", "hardware", "N-1"])
-def patched_servers_rack_failure(params: Dict[str, Any], prior_context=None) -> Dict:
+def patched_servers_rack_failure(params: dict[str, Any], prior_context=None) -> dict:
     """
     Stub: replace with actual rack failure logic from xai-colossus-servers.
     """
@@ -222,7 +221,7 @@ def patched_servers_rack_failure(params: Dict[str, Any], prior_context=None) -> 
 
 
 @gauntlet_memory(scenario_type="apex", tags=["orchestration", "swarm"])
-def patched_apex_loop(params: Dict[str, Any], prior_context=None) -> Dict:
+def patched_apex_loop(params: dict[str, Any], prior_context=None) -> dict:
     """
     Stub: replace with actual APEX loop from DOCTOR-STRANGE.
     """

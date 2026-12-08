@@ -7,11 +7,10 @@ Consumed by the scenario engine and APEX memory writer.
 
 from __future__ import annotations
 
-import os
 import json
 import logging
+import os
 from dataclasses import dataclass, field
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +25,7 @@ class RackLoad:
     gpu_count: int
     tdp_per_gpu_w: float
     utilization: float = 1.0  # 0.0–1.0
-    feeder_id: Optional[str] = None
+    feeder_id: str | None = None
 
     @property
     def draw_kw(self) -> float:

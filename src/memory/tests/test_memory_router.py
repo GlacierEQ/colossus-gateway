@@ -4,9 +4,9 @@ Runs against real clients when env vars are set;
 falls back to mock/skip when keys are absent.
 """
 
-import pytest
 from unittest.mock import MagicMock
 
+import pytest
 
 # ------------------------------------------------------------------ #
 #  Fixtures                                                             #

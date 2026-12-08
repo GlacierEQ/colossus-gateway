@@ -2,7 +2,7 @@
 Unit tests: xai-colossus-energy powerflow + scenario engine
 """
 
-from src.energy.powerflow import PowerflowModel, RackLoad, FEEDER_COUNT
+from src.energy.powerflow import FEEDER_COUNT, PowerflowModel, RackLoad
 from src.energy.scenario_engine import EnergyScenarioEngine
 
 

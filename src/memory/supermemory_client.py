@@ -20,11 +20,10 @@ Spaces map to Colossus domains:
   colossus-docs      -> architecture, APEX matrices
 """
 
-import os
 import json
+import os
 import time
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 try:
     import httpx
@@ -48,7 +47,7 @@ class SupermemoryClient:
 
     def __init__(self, timeout: float = 15.0):
         if not SUPERMEMORY_API_KEY:
-            raise EnvironmentError("SUPERMEMORY_API_KEY not set")
+            raise OSError("SUPERMEMORY_API_KEY not set")
         if httpx is None:
             raise ImportError("pip install httpx")
         self._headers = {
@@ -97,7 +96,7 @@ class SupermemoryClient:
                 "platform": "supermemory",
                 "status": "ok",
                 "latency_ms": latency,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
             }
         except Exception as e:
             return {"platform": "supermemory", "status": "error", "error": str(e)}
@@ -105,9 +104,9 @@ class SupermemoryClient:
     def write(
         self,
         content: str,
-        tags: Optional[list[str]] = None,
-        space_key: Optional[str] = None,
-        metadata: Optional[dict] = None,
+        tags: list[str] | None = None,
+        space_key: str | None = None,
+        metadata: dict | None = None,
     ) -> dict:
         """
         Write a memory entry.
@@ -134,15 +133,15 @@ class SupermemoryClient:
             "platform": "supermemory",
             "memory_id": resp.get("id"),
             "status": "written",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
 
     def search(
         self,
         query: str,
         top_k: int = 10,
-        space_key: Optional[str] = None,
-        tags: Optional[list[str]] = None,
+        space_key: str | None = None,
+        tags: list[str] | None = None,
     ) -> list[dict]:
         """
         Semantic search over stored memories.
@@ -189,7 +188,7 @@ def record_apex_decision(
     Writes a structured APEX agent decision into supermemory ops space.
     Future sessions can search "what did agent X decide when Y happened".
     """
-    content = f"""# APEX Decision\n\n**Agent:** {agent_id}\n**Repo:** {repo}\n**Decision:** {decision}\n**Context:** {context}\n**Outcome:** {outcome}\n**Timestamp:** {datetime.now(timezone.utc).isoformat()}"""
+    content = f"""# APEX Decision\n\n**Agent:** {agent_id}\n**Repo:** {repo}\n**Decision:** {decision}\n**Context:** {context}\n**Outcome:** {outcome}\n**Timestamp:** {datetime.now(UTC).isoformat()}"""
     return client.write(
         content=content,
         tags=["apex", "decision", repo, agent_id, outcome.lower()],

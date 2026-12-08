@@ -22,7 +22,6 @@ from __future__ import annotations
 import importlib
 import logging
 import types
-from typing import Optional
 
 from src.memory.memory_hooks import gauntlet_memory
 
@@ -37,7 +36,7 @@ class PatchedGauntlet:
         module: types.ModuleType,
         repo: str,
         scenario: str,
-        tags: Optional[list[str]] = None,
+        tags: list[str] | None = None,
     ):
         self._module = module
         self.repo = repo
@@ -71,7 +70,7 @@ def patch_gauntlet(
     module,
     repo: str,
     scenario: str,
-    tags: Optional[list[str]] = None,
+    tags: list[str] | None = None,
 ) -> PatchedGauntlet:
     """Wrap a gauntlet module's run() with memory hooks."""
     if isinstance(module, str):

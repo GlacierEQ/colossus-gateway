@@ -1,8 +1,9 @@
 from __future__ import annotations
+
 import importlib
 import inspect
-import unittest
 import sys
+import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -168,7 +169,7 @@ class AdversarialEliteTests(unittest.TestCase):
             with self.assertRaises(
                 (AttributeError, TypeError, ImportError, ValueError, KeyError)
             ):
-                getattr(mod, "__elite_missing_surface__")
+                mod.__elite_missing_surface__
 
 
 if __name__ == "__main__":

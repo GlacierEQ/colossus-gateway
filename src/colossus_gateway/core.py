@@ -3,7 +3,8 @@
 import hashlib
 import time
 from dataclasses import dataclass, field
-from typing import Any, Optional
+from typing import Any
+
 
 @dataclass(frozen=True)
 class OperationReceipt:
@@ -16,7 +17,7 @@ class OperationReceipt:
 
     @property
     def sha256(self) -> str:
-        raw = f"{{self.operation_id}}:{{self.action}}:{{self.result}}:{{self.timestamp}}"
+        raw = f"{self.operation_id}:{self.action}:{self.result}:{self.timestamp}"
         return hashlib.sha256(raw.encode()).hexdigest()
 
     @property
@@ -29,15 +30,14 @@ class ContractEnforcer:
 
     def __init__(self):
         self._receipts: list[OperationReceipt] = []
-        self._preconditions: dict[str, callable] = {{}}
+        self._preconditions: dict[str, callable] = {}
 
     def register_precondition(self, action: str, check: callable) -> None:
         self._preconditions[action] = check
 
     def execute(self, operation_id: str, operator: str, action: str, context: Any = None) -> OperationReceipt:
-        if action in self._preconditions:
-            if not self._preconditions[action](context):
-                raise ValueError(f"Precondition failed for {{action}}")
+        if action in self._preconditions and not self._preconditions[action](context):
+            raise ValueError(f"Precondition failed for {action}")
         receipt = OperationReceipt(operation_id, operator, action, "COMPLETED")
         self._receipts.append(receipt)
         return receipt

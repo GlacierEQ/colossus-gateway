@@ -24,9 +24,10 @@ import functools
 import time
 import traceback
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from typing import Any, Callable, Dict, List, Optional
+from datetime import UTC, datetime
+from typing import Any
 
 try:
     from src.memory.memory_router import MemoryRouter
@@ -59,8 +60,8 @@ SCENARIO_TYPES = [
 
 def gauntlet_memory(
     scenario_type: str = "generic",
-    tags: Optional[List[str]] = None,
-    router: Optional[Any] = None,
+    tags: list[str] | None = None,
+    router: Any | None = None,
     fail_silent: bool = True,
 ):
     """
@@ -91,7 +92,7 @@ def gauntlet_memory(
         def wrapper(*args, **kwargs):
             _router = router or _get_router()
             run_id = str(uuid.uuid4())[:8]
-            start_ts = datetime.now(timezone.utc).isoformat()
+            start_ts = datetime.now(UTC).isoformat()
             start_time = time.perf_counter()
 
             # ---- PRE: recall prior context --------------------------------
@@ -103,7 +104,7 @@ def gauntlet_memory(
                         router=_router,
                     )
                     kwargs["prior_context"] = prior_context
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     if not fail_silent:
                         raise
                     print(f"[memory_hooks] recall failed: {exc}")
@@ -142,7 +143,7 @@ def gauntlet_memory(
                             "had_prior_context": prior_context is not None,
                         },
                     )
-                except Exception as exc2:  # noqa: BLE001
+                except Exception as exc2:
                     if not fail_silent:
                         raise
                     print(f"[memory_hooks] write failed: {exc2}")
@@ -173,20 +174,20 @@ class GauntletSession:
     """
 
     scenario_type: str
-    tags: List[str] = field(default_factory=list)
-    router: Optional[Any] = None
+    tags: list[str] = field(default_factory=list)
+    router: Any | None = None
     fail_silent: bool = True
 
     _router: Any = field(init=False, default=None)
     _run_id: str = field(init=False, default="")
     _start_ts: str = field(init=False, default="")
     _start_time: float = field(init=False, default=0.0)
-    prior_context: Optional[Dict] = field(init=False, default=None)
+    prior_context: dict | None = field(init=False, default=None)
 
     def __enter__(self):
         self._router = self.router or _get_router()
         self._run_id = str(uuid.uuid4())[:8]
-        self._start_ts = datetime.now(timezone.utc).isoformat()
+        self._start_ts = datetime.now(UTC).isoformat()
         self._start_time = time.perf_counter()
 
         if self._router:
@@ -195,13 +196,13 @@ class GauntletSession:
                     scenario_type=self.scenario_type,
                     router=self._router,
                 )
-            except Exception as exc:  # noqa: BLE001
+            except Exception as exc:
                 if not self.fail_silent:
                     raise
                 print(f"[GauntletSession] recall failed: {exc}")
         return self
 
-    def record(self, result: Any, status: Optional[str] = None):
+    def record(self, result: Any, status: str | None = None):
         """Explicitly write a result to memory mid-session or at close."""
         if not self._router:
             return
@@ -223,7 +224,7 @@ class GauntletSession:
                     "tags": self.tags + [self.scenario_type, _status.lower()],
                 },
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             if not self.fail_silent:
                 raise
             print(f"[GauntletSession] write failed: {exc}")
@@ -262,9 +263,9 @@ class GauntletSession:
 
 def recall_last_incident(
     scenario_type: str,
-    router: Optional[Any] = None,
+    router: Any | None = None,
     top_k: int = 3,
-) -> Optional[Dict]:
+) -> dict | None:
     """
     Recall the most recent incident / gauntlet result for a scenario type.
     Returns the top hit metadata dict, or None if memory is empty / unavailable.
@@ -300,8 +301,8 @@ def recall_last_incident(
 def apex_decision(
     decision_type: str,
     content: str,
-    metadata: Optional[Dict] = None,
-    router: Optional[Any] = None,
+    metadata: dict | None = None,
+    router: Any | None = None,
     fail_silent: bool = True,
 ):
     """
@@ -324,11 +325,11 @@ def apex_decision(
             content=content,
             metadata={
                 **(metadata or {}),
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
                 "decision_type": decision_type,
             },
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         if not fail_silent:
             raise
         print(f"[apex_decision] write failed: {exc}")
@@ -342,9 +343,9 @@ def apex_decision(
 def ej_event(
     event_type: str,
     description: str,
-    affected_area: Optional[str] = None,
+    affected_area: str | None = None,
     severity: str = "medium",
-    router: Optional[Any] = None,
+    router: Any | None = None,
     fail_silent: bool = True,
 ):
     """
@@ -372,11 +373,11 @@ def ej_event(
                 "event_type": event_type,
                 "severity": severity,
                 "affected_area": affected_area,
-                "timestamp": datetime.now(timezone.utc).isoformat(),
+                "timestamp": datetime.now(UTC).isoformat(),
                 "tags": ["ej", "compliance", event_type, severity],
             },
         )
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         if not fail_silent:
             raise
         print(f"[ej_event] write failed: {exc}")
@@ -391,7 +392,7 @@ _cached_router = None
 
 def _get_router():
     """Lazy-init a shared MemoryRouter from env vars."""
-    global _cached_router  # noqa: PLW0603
+    global _cached_router
     if _cached_router is not None:
         return _cached_router
     if MemoryRouter is None:

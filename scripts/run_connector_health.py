@@ -8,10 +8,10 @@ Usage:
     python scripts/run_connector_health.py --json
 """
 
-import sys
-import json
 import argparse
+import json
 import os
+import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from src.integrations.connector_registry import health_check_all

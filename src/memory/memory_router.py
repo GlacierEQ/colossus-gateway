@@ -17,8 +17,7 @@ This is the ONLY file other Colossus repos should import for memory.
 """
 
 import json
-from datetime import datetime, timezone
-from typing import Optional
+from datetime import UTC, datetime
 
 from .pinecone_client import PineconeClient, store_scenario
 from .supermemory_client import SupermemoryClient, record_apex_decision
@@ -28,8 +27,8 @@ class MemoryRouter:
     """Unified memory interface for all Colossus APEX agents."""
 
     def __init__(self):
-        self._pinecone: Optional[PineconeClient] = None
-        self._supermemory: Optional[SupermemoryClient] = None
+        self._pinecone: PineconeClient | None = None
+        self._supermemory: SupermemoryClient | None = None
         self._init_clients()
 
     def _init_clients(self):
@@ -55,7 +54,7 @@ class MemoryRouter:
         """Returns health status for all connected memory backends."""
         results = {
             "router": "memory_router",
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
             "backends": {},
         }
         if self._pinecone:
@@ -132,7 +131,7 @@ class MemoryRouter:
             "scenario_id": scenario_id,
             "pinecone": pinecone_result,
             "supermemory": supermemory_result,
-            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "timestamp": datetime.now(UTC).isoformat(),
         }
 
     def record_decision(
@@ -191,10 +190,10 @@ class MemoryRouter:
     def recall(
         self,
         query: str,
-        embedding: Optional[list[float]] = None,
+        embedding: list[float] | None = None,
         top_k: int = 10,
         namespace: str = "memory",
-        space_key: Optional[str] = None,
+        space_key: str | None = None,
     ) -> dict:
         """
         Retrieve memories from both backends and merge results.

@@ -22,12 +22,12 @@ Options:
 import argparse
 import json
 import sys
+
 from src.memory.gauntlet_patch import (
     patch_all,
     patch_report,
 )
 from src.memory.memory_hooks import GauntletSession
-
 
 GAUNTLET_MAP = {
     "energy.feeder_overload": (

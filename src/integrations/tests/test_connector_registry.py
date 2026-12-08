@@ -4,8 +4,9 @@ No real network calls. No real credentials required.
 """
 
 import os
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock
 
 ENV_DEFAULTS = {
     "GITHUB_TOKEN": "ghp_test",
@@ -46,7 +47,7 @@ def _mock_response(status=200, json_data=None):
 
 class TestGetConnector:
     def test_returns_correct_class(self):
-        from src.integrations import get_connector, GitHubConnector
+        from src.integrations import GitHubConnector, get_connector
 
         assert isinstance(get_connector("github"), GitHubConnector)
 
