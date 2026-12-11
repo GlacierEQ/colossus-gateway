@@ -112,14 +112,14 @@ export async function hydrateOwnedContext(
   const prompt = input.prompt.trim();
   if (!prompt) throw new Error('prompt is required');
 
-  const registry = dependencies.contextSources;
-  const sourceEntries: Array<[string, (prompt: string) => Promise<unknown>]> =
-    registry && Object.keys(registry).length
-      ? Object.entries(registry)
-      : [
-          ['memory', dependencies.recoverMemory],
-          ['notion', dependencies.recoverNotion],
-        ];
+  // Dynamic lanes extend the built-in providers; matching names intentionally override
+  // a built-in provider, while unrelated lanes must never suppress Mem0 or Notion.
+  const sourceRegistry = new Map<string, (prompt: string) => Promise<unknown>>([
+    ['memory', dependencies.recoverMemory],
+    ['notion', dependencies.recoverNotion],
+    ...Object.entries(dependencies.contextSources || {}),
+  ]);
+  const sourceEntries = [...sourceRegistry.entries()];
   const lanes = await Promise.all(
     sourceEntries.map(([source, recover]) => recoverLane(source, prompt, recover)),
   );
