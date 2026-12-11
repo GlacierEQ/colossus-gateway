@@ -221,9 +221,11 @@ describe('dynamic context lanes', () => {
 
     expect(result.context.lanes.map((lane) => lane.source)).toEqual([
       'memory',
+      'notion',
       'project_state',
       'unavailable_lane',
     ]);
+    expect(result.context.lanes.find((lane) => lane.source === 'notion')?.state).toBe('empty');
     expect(result.context.errors).toEqual(['unavailable_lane: connector offline']);
     expect(result.context_mode).toBe('full');
     expect(callModel).toHaveBeenCalledTimes(1);
