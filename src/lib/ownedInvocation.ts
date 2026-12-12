@@ -47,6 +47,15 @@ function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+function escapeXmlText(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/\"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 function hasMaterialValue(source: string, value: unknown): boolean {
   if (value === null || value === undefined) return false;
   if (source === 'memory' && typeof value === 'object') {
@@ -87,9 +96,9 @@ async function recoverLane(
 export function buildOwnedPrompt(prompt: string, lanes: ContextLane[]): string {
   const context = lanes.map((lane) => {
     if (lane.state === 'unavailable') {
-      return `<lane source="${lane.source}" state="unavailable">${lane.error || 'unavailable'}</lane>`;
+      return `<lane source="${escapeXmlText(lane.source)}" state="unavailable">${escapeXmlText(lane.error || 'unavailable')}</lane>`;
     }
-    return `<lane source="${lane.source}" state="${lane.state}">\n${JSON.stringify(lane.value ?? null)}\n</lane>`;
+    return `<lane source="${escapeXmlText(lane.source)}" state="${lane.state}">\n${escapeXmlText(JSON.stringify(lane.value ?? null))}\n</lane>`;
   }).join('\n');
 
   return [
